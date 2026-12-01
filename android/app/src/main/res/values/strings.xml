@@ -1,3 +1,54 @@
 <resources>
     <string name="app_name">NotifyTV</string>
+
+    <!-- Overlay -->
+    <string name="pairing_title">Pairing request</string>
+    <string name="pairing_message">“%1$s” wants to send notifications to this TV. Enter this PIN:</string>
+    <string name="pairing_expires">Expires in %1$d:%2$02d</string>
+
+    <!-- Settings: status -->
+    <string name="status_listening">Listening on</string>
+    <string name="status_starting">Starting server…</string>
+    <string name="status_error">Server error: %1$s</string>
+    <string name="status_overlay_granted">Overlay permission granted</string>
+    <string name="status_overlay_missing">Overlay permission required</string>
+    <string name="status_overlay_missing_hint">Allow NotifyTV to display over other apps, otherwise notifications cannot be shown.</string>
+    <string name="status_overlay_button">Grant permission</string>
+    <string name="status_overlay_adb">Settings could not be opened on this TV. Grant it from a computer with:</string>
+    <string name="status_overlay_adb_command">adb shell appops set io.github.notifytv SYSTEM_ALERT_WINDOW allow</string>
+    <string name="status_listening_url">http://%1$s:%2$d</string>
+
+    <!-- Settings: display -->
+    <string name="section_display">Display</string>
+    <string name="setting_duration">Duration</string>
+    <string name="setting_duration_value">%1$d seconds</string>
+    <string name="setting_position">Position</string>
+    <string name="setting_size">Size</string>
+    <string name="position_top_end">Top right</string>
+    <string name="position_top_start">Top left</string>
+    <string name="position_bottom_end">Bottom right</string>
+    <string name="position_bottom_start">Bottom left</string>
+    <string name="size_small">Small</string>
+    <string name="size_medium">Medium</string>
+    <string name="size_large">Large</string>
+    <string name="action_test">Send test notification</string>
+    <string name="test_title">Front door</string>
+    <string name="test_message">Someone is at the door. This is a test notification from NotifyTV.</string>
+    <string name="test_source">NotifyTV</string>
+
+    <!-- Settings: pairing -->
+    <string name="section_pairing">Pairing</string>
+    <string name="setting_allow_pairing">Allow new devices to pair</string>
+    <string name="pairing_help">In Home Assistant, add the NotifyTV integration. A PIN will appear on this screen.</string>
+    <string name="paired_none">No paired devices yet.</string>
+    <string name="paired_details">Paired %1$s · Last used %2$s</string>
+    <string name="paired_never_used">never</string>
+    <string name="revoke_title">Remove “%1$s”?</string>
+    <string name="revoke_message">This device will no longer be able to send notifications until it is paired again.</string>
+    <string name="revoke_confirm">Remove</string>
+    <string name="revoke_cancel">Cancel</string>
+
+    <!-- Settings: about -->
+    <string name="section_about">About</string>
+    <string name="about_version">Version %1$s</string>
 </resources>
