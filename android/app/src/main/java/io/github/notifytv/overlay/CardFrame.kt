@@ -1,0 +1,130 @@
+package io.github.notifytv.overlay
+
+import android.content.Context
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.animation.LinearInterpolator
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.annotation.ColorInt
+import androidx.annotation.DrawableRes
+import androidx.core.graphics.ColorUtils
+import io.github.notifytv.R
+import kotlin.math.roundToInt
+
+/**
+ * Base for overlay cards: a rounded dark surface with elevation, a vertical [content] column and a
+ * thin progress bar along the bottom edge. All dimensions are dp multiplied by [scale].
+ * Subclasses are plain Views so they can be rendered without a WindowManager (screenshot tests).
+ */
+abstract class CardFrame(context: Context, protected val scale: Float, cardWidthDp: Float) : FrameLayout(context) {
+
+    protected val content = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val bar = View(context)
+
+    @ColorInt
+    protected var accent: Int = 0
+        private set
+
+    init {
+        background = GradientDrawable().apply {
+            setColor(context.getColor(R.color.card_surface))
+            cornerRadius = dpF(16f)
+        }
+        clipToOutline = true
+        elevation = dpF(8f)
+        layoutParams = ViewGroup.MarginLayoutParams(dp(cardWidthDp), ViewGroup.LayoutParams.WRAP_CONTENT)
+        addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        addView(bar, LayoutParams(LayoutParams.MATCH_PARENT, dp(3f), Gravity.BOTTOM))
+        bar.pivotX = 0f
+        bar.visibility = GONE
+        setAccent(context.getColor(R.color.card_accent))
+    }
+
+    private val widthPx = dp(cardWidthDp)
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        super.onMeasure(MeasureSpec.makeMeasureSpec(widthPx, MeasureSpec.EXACTLY), heightMeasureSpec)
+    }
+
+    protected open fun setAccent(@ColorInt color: Int) {
+        accent = color
+        bar.setBackgroundColor(color)
+    }
+
+    /** Sets the bar to [fraction] (1 = full, 0 = empty) without animating. */
+    fun setProgress(fraction: Float) {
+        bar.animate().cancel()
+        bar.visibility = VISIBLE
+        bar.scaleX = fraction.coerceIn(0f, 1f)
+    }
+
+    /** Drains the progress bar linearly from [fromFraction] to empty over [durationMs]. */
+    fun startProgress(durationMs: Long, fromFraction: Float = 1f) {
+        setProgress(fromFraction)
+        bar.animate().scaleX(0f).setDuration((durationMs * fromFraction).toLong().coerceAtLeast(1))
+            .setInterpolator(LinearInterpolator()).start()
+    }
+
+    fun stopProgress() {
+        bar.animate().cancel()
+    }
+
+    // --- helpers shared by subclasses ---
+
+    internal fun dpF(v: Float): Float = v * scale * resources.displayMetrics.density
+
+    internal fun dp(v: Float): Int = dpF(v).roundToInt()
+
+    protected fun TextView.style(sp: Float, @ColorInt color: Int, font: String = "sans-serif") {
+        setTextSize(TypedValue.COMPLEX_UNIT_PX, dpF(sp) * resources.configuration.fontScale)
+        setTextColor(color)
+        typeface = Typeface.create(font, Typeface.NORMAL)
+        includeFontPadding = false
+    }
+
+    /** Circular accent badge holding a white (or dark, on light accents) glyph. */
+    protected class Badge(context: Context, private val card: CardFrame, sizeDp: Float = 40f) : FrameLayout(context) {
+        private val glyph = ImageView(context)
+        private val glyphPx = card.dp(sizeDp * 0.6f)
+
+        init {
+            val size = card.dp(sizeDp)
+            layoutParams = LinearLayout.LayoutParams(size, size)
+            addView(glyph, LayoutParams(glyphPx, glyphPx, Gravity.CENTER))
+            outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+            clipToOutline = true
+        }
+
+        fun bind(@ColorInt accent: Int, @DrawableRes icon: Int?, bitmap: android.graphics.Bitmap?) {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(accent)
+            }
+            if (bitmap != null) {
+                glyph.clearColorFilter()
+                glyph.scaleType = ImageView.ScaleType.CENTER_CROP
+                glyph.setImageBitmap(bitmap)
+                (glyph.layoutParams as LayoutParams).apply { width = LayoutParams.MATCH_PARENT; height = LayoutParams.MATCH_PARENT }
+            } else {
+                glyph.scaleType = ImageView.ScaleType.FIT_CENTER
+                glyph.setImageResource(icon ?: R.drawable.ic_notif_default)
+                val onAccent = if (ColorUtils.calculateLuminance(accent) > 0.4) {
+                    context.getColor(R.color.card_icon_dark)
+                } else {
+                    Color.WHITE
+                }
+                glyph.setColorFilter(onAccent)
+                (glyph.layoutParams as LayoutParams).apply { width = glyphPx; height = glyphPx }
+            }
+            glyph.requestLayout()
+        }
+    }
+}
