@@ -1,0 +1,15 @@
+{
+  "domain": "notifytv",
+  "name": "NotifyTV",
+  "after_dependencies": ["camera", "image"],
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/yonk42/notifyTV",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/yonk42/notifyTV/issues",
+  "requirements": [],
+  "version": "0.1.0",
+  "zeroconf": ["_notifytv._tcp.local."]
+}
