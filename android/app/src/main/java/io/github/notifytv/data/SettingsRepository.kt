@@ -14,4 +14,7 @@ class SettingsRepository(context: Context) {
 
     /** Random UUID generated on first launch, used as unique_id by Home Assistant. */
     suspend fun deviceId(): String = TODO("backend agent")
+
+    /** Human readable TV name (system device name, falling back to Build.MODEL). */
+    fun deviceName(): String = TODO("backend agent")
 }
