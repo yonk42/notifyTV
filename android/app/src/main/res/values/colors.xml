@@ -4,7 +4,7 @@
     <color name="window_background">#121314</color>
 
     <!-- Overlay card palette (Google TV dark surface). -->
-    <color name="card_surface">#F2292A2D</color>
+    <color name="card_surface">#FF292A2D</color>
     <color name="card_title">#E8EAED</color>
     <color name="card_message">#BDC1C6</color>
     <color name="card_secondary">#9AA0A6</color>

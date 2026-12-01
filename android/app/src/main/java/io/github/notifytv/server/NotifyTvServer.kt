@@ -30,7 +30,7 @@ import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import io.ktor.serialization.kotlinx.json.json
-import io.ktor.utils.io.readRemaining
+import io.ktor.utils.io.readBuffer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.io.readByteArray
@@ -247,7 +247,7 @@ private suspend fun ApplicationCall.authenticate(deps: ServerDeps): PairedClient
 private suspend fun ApplicationCall.readBody(max: Int): ByteArray {
     val declared = request.contentLength()
     if (declared != null && declared > max) tooLarge("Request body exceeds $max bytes")
-    val bytes = receiveChannel().readRemaining(max + 1L).readByteArray()
+    val bytes = receiveChannel().readBuffer(max + 1L).readByteArray()
     if (bytes.size > max) tooLarge("Request body exceeds $max bytes")
     return bytes
 }
@@ -299,7 +299,7 @@ private suspend fun ApplicationCall.readMultipart(): NotifyInput {
                     else fields[name] = part.value
                 }
                 is PartData.FileItem -> {
-                    val bytes = part.provider().readRemaining(Limits.MAX_IMAGE + 1L).readByteArray()
+                    val bytes = part.provider().readBuffer(Limits.MAX_IMAGE + 1L).readByteArray()
                     total += bytes.size
                     files[name] = bytes
                 }
@@ -307,7 +307,7 @@ private suspend fun ApplicationCall.readMultipart(): NotifyInput {
             }
             if (total > Limits.MAX_BODY) tooLarge("Request body exceeds ${Limits.MAX_BODY} bytes")
         } finally {
-            part.dispose()
+            part.release()
         }
     }
     val duration = fields["duration"]?.takeIf { it.isNotBlank() }?.let {
@@ -361,7 +361,7 @@ private suspend fun handleNotify(deps: ServerDeps, client: PairedClient, input: 
     }
 
     val image: Bitmap? = when {
-        hasImage -> decode(deps, input.image!!, Limits.IMAGE_EDGE)
+        hasImage -> decode(deps, input.image, Limits.IMAGE_EDGE)
         imageUrl != null -> {
             val bytes = try {
                 deps.fetcher.fetch(imageUrl, Limits.MAX_IMAGE)

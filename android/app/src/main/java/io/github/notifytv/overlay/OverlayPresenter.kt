@@ -205,8 +205,11 @@ class OverlayPresenter(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            // No FLAG_NOT_TOUCHABLE: since Android 12 the system caps untrusted pass-through
+            // overlays at 80% opacity, which made cards see-through. TVs have no touch input and
+            // the window only wraps the cards, so NOT_TOUCH_MODAL (outside touches pass) suffices.
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT,
         ).also {

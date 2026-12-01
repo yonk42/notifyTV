@@ -9,7 +9,7 @@ import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.contentLength
 import io.ktor.http.isSuccess
-import io.ktor.utils.io.readRemaining
+import io.ktor.utils.io.readBuffer
 import kotlinx.io.readByteArray
 
 /** Decodes image bytes into a bitmap whose long edge is at most `maxEdge` px. Null if undecodable. */
@@ -64,7 +64,7 @@ class KtorImageFetcher : ImageFetcher {
             if (!response.status.isSuccess()) error("HTTP ${response.status.value}")
             val length = response.contentLength()
             if (length != null && length > maxBytes) error("image too large")
-            val bytes = response.bodyAsChannel().readRemaining(maxBytes + 1L).readByteArray()
+            val bytes = response.bodyAsChannel().readBuffer(maxBytes + 1L).readByteArray()
             if (bytes.size > maxBytes) error("image too large")
             bytes
         }
