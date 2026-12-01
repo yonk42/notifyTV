@@ -1,0 +1,5 @@
+<resources>
+    <string name="service_channel_name">NotifyTV server</string>
+    <string name="service_notification_title">NotifyTV is running</string>
+    <string name="service_notification_text">Listening for notifications on the local network</string>
+</resources>
