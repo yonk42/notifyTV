@@ -4,6 +4,7 @@ import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -43,7 +44,7 @@ import org.robolectric.annotation.GraphicsMode
 /** Renders the overlay cards and the settings screen to PNGs under src/test/screenshots. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [35], qualifiers = "w960dp-h540dp-land-tvdpi")
+@Config(sdk = [36], qualifiers = "w960dp-h540dp-land-tvdpi")
 class ScreenshotTest {
 
     @get:Rule
@@ -119,7 +120,7 @@ class ScreenshotTest {
             },
         )
         render("notification_stack") {
-            Column { views.forEach { card(it)() } }
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { views.forEach { card(it)() } }
         }
     }
 
@@ -150,7 +151,7 @@ class ScreenshotTest {
                 PairedClient("1", "Home Assistant", "h1", 1_760_000_000_000, 1_790_000_000_000),
                 PairedClient("2", "Pixel 9 (Automation)", "h2", 1_770_000_000_000, null),
             ),
-            server = ServerStatus(running = true, addresses = listOf("192.168.1.42", "fd00::42"), port = 7979),
+            server = ServerStatus(running = true, addresses = listOf("192.168.1.42", "10.0.0.17"), port = 7979),
             deviceName = "Philips OLED",
             overlayGranted = true,
         )

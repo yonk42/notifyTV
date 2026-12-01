@@ -42,6 +42,7 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
+            all { it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2") }
         }
     }
 
@@ -92,4 +93,10 @@ dependencies {
     testImplementation(platform(libs.androidx.compose.bom))
     testImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+// nativeruntime-dist-compat 1.0.20 is frequently rate-limited (HTTP 429) on Maven Central;
+// 1.0.19 is binary compatible for our screenshot tests.
+configurations.configureEach {
+    resolutionStrategy.force("org.robolectric:nativeruntime-dist-compat:1.0.19")
 }
