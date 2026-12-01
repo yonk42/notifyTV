@@ -1,0 +1,88 @@
+send:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: notifytv
+    message:
+      example: "Laundry is done"
+      selector:
+        text:
+          multiline: true
+    title:
+      example: "Washing machine"
+      selector:
+        text:
+    duration:
+      selector:
+        number:
+          min: 1
+          max: 300
+          unit_of_measurement: s
+          mode: box
+    position:
+      selector:
+        select:
+          translation_key: position
+          options:
+            - top_end
+            - top_start
+            - bottom_end
+            - bottom_start
+    icon:
+      selector:
+        select:
+          translation_key: icon
+          options:
+            - info
+            - success
+            - warning
+            - error
+            - doorbell
+            - camera
+            - home
+            - message
+            - phone
+            - calendar
+            - weather
+            - lock
+    color:
+      selector:
+        color_rgb:
+    notification_id:
+      example: "doorbell"
+      selector:
+        text:
+    image_entity:
+      selector:
+        entity:
+          filter:
+            - domain: camera
+            - domain: image
+    image_url:
+      example: "https://example.com/snapshot.jpg"
+      selector:
+        text:
+          type: url
+    verify_ssl:
+      default: true
+      selector:
+        boolean:
+    image_path:
+      example: "/config/www/snapshot.jpg"
+      selector:
+        text:
+
+dismiss:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: notifytv
+    notification_id:
+      required: true
+      example: "doorbell"
+      selector:
+        text:

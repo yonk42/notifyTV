@@ -1,0 +1,204 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Connect to a NotifyTV device",
+        "description": "Enter the address of the TV running the NotifyTV app. Make sure pairing is enabled in the app.",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "IP address or hostname of the TV.",
+          "port": "Port of the NotifyTV server (default 7979)."
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Add {name}?",
+        "description": "Home Assistant found the NotifyTV device {name}. After you continue, a PIN is shown on the TV."
+      },
+      "pair": {
+        "title": "Pair with {name}",
+        "description": "Enter the 6-digit PIN shown on {name}. {attempts_left}",
+        "data": {
+          "pin": "PIN"
+        },
+        "data_description": {
+          "pin": "The PIN currently displayed on the TV screen."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Pair again with {name}",
+        "description": "Home Assistant is no longer authorized to send notifications to {name}, for example because it was removed in the app's paired devices. Continue to show a new PIN on the TV."
+      },
+      "reconfigure": {
+        "title": "Reconfigure NotifyTV",
+        "description": "Change the address of the TV.",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "IP address or hostname of the TV.",
+          "port": "Port of the NotifyTV server (default 7979)."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect",
+      "invalid_pin": "Wrong PIN. Attempts left: {attempts_left}.",
+      "pairing_expired": "The pairing request expired or was locked after too many wrong PINs. Enter the new PIN now shown on the TV.",
+      "pairing_disabled": "Pairing is disabled. Enable pairing in the NotifyTV app on the TV and try again.",
+      "rate_limited": "Too many pairing attempts. Wait a minute and try again.",
+      "unknown": "Unexpected error"
+    },
+    "abort": {
+      "already_configured": "Device is already configured",
+      "invalid_discovery": "The discovered device did not provide a device ID.",
+      "wrong_device": "This is a different TV than the one configured.",
+      "reauth_successful": "Re-authentication was successful",
+      "reconfigure_successful": "Re-configuration was successful"
+    }
+  },
+  "selector": {
+    "position": {
+      "options": {
+        "top_end": "Top right",
+        "top_start": "Top left",
+        "bottom_end": "Bottom right",
+        "bottom_start": "Bottom left"
+      }
+    },
+    "icon": {
+      "options": {
+        "info": "Info",
+        "success": "Success",
+        "warning": "Warning",
+        "error": "Error",
+        "doorbell": "Doorbell",
+        "camera": "Camera",
+        "home": "Home",
+        "message": "Message",
+        "phone": "Phone",
+        "calendar": "Calendar",
+        "weather": "Weather",
+        "lock": "Lock"
+      }
+    }
+  },
+  "services": {
+    "send": {
+      "name": "Send notification",
+      "description": "Shows a notification, optionally with an image, on a TV.",
+      "fields": {
+        "config_entry_id": {
+          "name": "TV",
+          "description": "The NotifyTV device to show the notification on."
+        },
+        "message": {
+          "name": "Message",
+          "description": "Text of the notification. Required unless a title or an image is given."
+        },
+        "title": {
+          "name": "Title",
+          "description": "Title of the notification."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "How long the notification stays on screen, in seconds. Uses the TV's setting if empty."
+        },
+        "position": {
+          "name": "Position",
+          "description": "Where on the screen the notification is shown. Uses the TV's setting if empty."
+        },
+        "icon": {
+          "name": "Icon",
+          "description": "Built-in icon shown next to the text."
+        },
+        "color": {
+          "name": "Accent color",
+          "description": "Accent color of the notification."
+        },
+        "notification_id": {
+          "name": "Notification ID",
+          "description": "Tag of the notification. Sending the same ID again replaces the visible notification; use it with the dismiss action."
+        },
+        "image_entity": {
+          "name": "Image entity",
+          "description": "A camera or image entity whose current picture is shown."
+        },
+        "image_url": {
+          "name": "Image URL",
+          "description": "An http(s) URL of an image. Home Assistant downloads it and sends it to the TV."
+        },
+        "verify_ssl": {
+          "name": "Verify SSL certificate",
+          "description": "Verify the certificate when downloading the image URL."
+        },
+        "image_path": {
+          "name": "Image file",
+          "description": "Path of an image file on the Home Assistant host. The path must be allowed in allowlist_external_dirs."
+        }
+      }
+    },
+    "dismiss": {
+      "name": "Dismiss notification",
+      "description": "Removes a notification from the screen of a TV.",
+      "fields": {
+        "config_entry_id": {
+          "name": "TV",
+          "description": "The NotifyTV device showing the notification."
+        },
+        "notification_id": {
+          "name": "Notification ID",
+          "description": "The ID (tag) of the notification to dismiss."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "{name} no longer accepts this Home Assistant. Pair it again."
+    },
+    "cannot_connect": {
+      "message": "Could not connect to {name}. Make sure the TV is on and reachable."
+    },
+    "overlay_permission_missing": {
+      "message": "{name} cannot show notifications because the NotifyTV app is not allowed to display over other apps. On the TV, open the NotifyTV app and grant the \"Display over other apps\" permission."
+    },
+    "request_failed": {
+      "message": "{name} rejected the notification: {error}"
+    },
+    "entry_not_found": {
+      "message": "No NotifyTV device found for config entry {entry_id}."
+    },
+    "entry_not_loaded": {
+      "message": "{name} is not loaded or not reachable right now."
+    },
+    "content_required": {
+      "message": "Provide a message, a title or an image."
+    },
+    "path_not_allowed": {
+      "message": "Reading {path} is not allowed. Add its folder to allowlist_external_dirs in the Home Assistant configuration."
+    },
+    "image_path_failed": {
+      "message": "Could not read image file {path}: {error}"
+    },
+    "image_url_failed": {
+      "message": "Could not download image from {url}: {error}"
+    },
+    "image_entity_failed": {
+      "message": "Could not get an image from {entity_id}: {error}"
+    },
+    "image_entity_domain": {
+      "message": "{entity_id} is not a camera or image entity."
+    },
+    "image_too_large": {
+      "message": "The image is larger than 10 MB."
+    },
+    "no_instance_url": {
+      "message": "Relative image URLs need an internal or external URL configured in Home Assistant."
+    }
+  }
+}

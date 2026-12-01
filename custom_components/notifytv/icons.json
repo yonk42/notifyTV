@@ -1,0 +1,10 @@
+{
+  "services": {
+    "send": {
+      "service": "mdi:television-play"
+    },
+    "dismiss": {
+      "service": "mdi:television-off"
+    }
+  }
+}
