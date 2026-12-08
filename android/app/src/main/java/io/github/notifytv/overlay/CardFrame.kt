@@ -22,9 +22,11 @@ import kotlin.math.roundToInt
 /**
  * Base for overlay cards: a rounded dark surface with elevation, a vertical [content] column and a
  * thin progress bar along the bottom edge. All dimensions are dp multiplied by [scale].
+ * The card is [maxWidthDp] wide unless [minWidthPx] is set lower, in which case it shrinks to fit
+ * its content (but never below [minWidthPx]).
  * Subclasses are plain Views so they can be rendered without a WindowManager (screenshot tests).
  */
-abstract class CardFrame(context: Context, protected val scale: Float, cardWidthDp: Float) : FrameLayout(context) {
+abstract class CardFrame(context: Context, protected val scale: Float, maxWidthDp: Float) : FrameLayout(context) {
 
     protected val content = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
     private val bar = View(context)
@@ -40,7 +42,7 @@ abstract class CardFrame(context: Context, protected val scale: Float, cardWidth
         }
         clipToOutline = true
         elevation = dpF(8f)
-        layoutParams = ViewGroup.MarginLayoutParams(dp(cardWidthDp), ViewGroup.LayoutParams.WRAP_CONTENT)
+        layoutParams = ViewGroup.MarginLayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         addView(content, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         addView(bar, LayoutParams(LayoutParams.MATCH_PARENT, dp(3f), Gravity.BOTTOM))
         bar.pivotX = 0f
@@ -48,10 +50,19 @@ abstract class CardFrame(context: Context, protected val scale: Float, cardWidth
         setAccent(context.getColor(R.color.card_accent))
     }
 
-    private val widthPx = dp(cardWidthDp)
+    protected val maxWidthPx = dp(maxWidthDp)
+
+    /** Narrowest the card may shrink to; equal to [maxWidthPx] means a fixed width. */
+    protected var minWidthPx = maxWidthPx
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        super.onMeasure(MeasureSpec.makeMeasureSpec(widthPx, MeasureSpec.EXACTLY), heightMeasureSpec)
+        var width = maxWidthPx
+        if (minWidthPx < maxWidthPx) {
+            // Measure only the content: the progress bar would otherwise claim the full width.
+            content.measure(MeasureSpec.makeMeasureSpec(maxWidthPx, MeasureSpec.AT_MOST), MeasureSpec.UNSPECIFIED)
+            width = content.measuredWidth.coerceIn(minWidthPx, maxWidthPx)
+        }
+        super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), heightMeasureSpec)
     }
 
     protected open fun setAccent(@ColorInt color: Int) {

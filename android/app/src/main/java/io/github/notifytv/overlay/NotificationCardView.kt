@@ -13,41 +13,37 @@ import io.github.notifytv.model.TvNotification
 import kotlin.math.min
 
 /** The notification card shown in the overlay. Can be created and rendered without a WindowManager. */
-class NotificationCardView(context: Context, scale: Float = 1f) : CardFrame(context, scale, CARD_WIDTH_DP) {
+class NotificationCardView(context: Context, scale: Float = 1f) : CardFrame(context, scale, MAX_WIDTH_DP) {
 
     private val image = ImageView(context).apply {
         scaleType = ImageView.ScaleType.CENTER_CROP
         visibility = GONE
     }
-    private val badge = Badge(context, this)
+    private val badge = Badge(context, this, BADGE_DP)
     private val title = TextView(context)
     private val message = TextView(context)
-    private val source = TextView(context)
     private val row = LinearLayout(context)
 
     init {
-        title.style(18f, context.getColor(R.color.card_title), "sans-serif-medium")
+        title.style(16f, context.getColor(R.color.card_title), "sans-serif-medium")
         title.maxLines = 2
         title.ellipsize = TextUtils.TruncateAt.END
-        message.style(15f, context.getColor(R.color.card_message))
-        message.maxLines = 5
+        message.style(14f, context.getColor(R.color.card_message))
+        message.maxLines = 4
         message.ellipsize = TextUtils.TruncateAt.END
         message.setLineSpacing(0f, 1.15f)
-        source.style(12f, context.getColor(R.color.card_secondary), "sans-serif-medium")
-        source.maxLines = 1
 
         val texts = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             addView(title)
-            addView(message, margined(top = 4f))
-            addView(source, margined(top = 8f))
+            addView(message, margined(top = 3f))
         }
         row.apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(dp(16f), dp(16f), dp(16f), dp(16f) + dp(3f))
+            setPadding(dp(12f), dp(12f), dp(16f), dp(12f) + dp(3f))
             addView(badge)
             addView(texts, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                marginStart = dp(14f)
+                marginStart = dp(12f)
                 gravity = Gravity.CENTER_VERTICAL
             })
         }
@@ -56,7 +52,7 @@ class NotificationCardView(context: Context, scale: Float = 1f) : CardFrame(cont
     }
 
     private fun margined(top: Float) =
-        LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+        LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
             .apply { topMargin = dp(top) }
 
     /** Fills the card with [n]. Does not touch the progress bar. */
@@ -64,8 +60,10 @@ class NotificationCardView(context: Context, scale: Float = 1f) : CardFrame(cont
         n.accentColor?.let { setAccent(it) } ?: setAccent(context.getColor(R.color.card_accent))
 
         val bitmap = n.image
+        // Text-only cards hug their text; cards with an image use the full width.
+        minWidthPx = if (bitmap != null) maxWidthPx else dp(MIN_WIDTH_DP)
         if (bitmap != null) {
-            val width = dp(CARD_WIDTH_DP)
+            val width = maxWidthPx
             val natural = width.toFloat() * bitmap.height / bitmap.width.coerceAtLeast(1)
             image.layoutParams.height = min(natural, dp(IMAGE_MAX_DP).toFloat()).toInt().coerceAtLeast(dp(120f))
             image.setImageBitmap(bitmap)
@@ -77,13 +75,9 @@ class NotificationCardView(context: Context, scale: Float = 1f) : CardFrame(cont
 
         title.setTextOrHide(n.title)
         message.setTextOrHide(n.message)
-        val src = n.source
-        source.setTextOrHide(src)
-        val hasText = !n.title.isNullOrBlank() || !n.message.isNullOrBlank() || !src.isNullOrBlank()
+        val hasText = !n.title.isNullOrBlank() || !n.message.isNullOrBlank()
         row.visibility = if (hasText) VISIBLE else GONE
-        (source.layoutParams as LinearLayout.LayoutParams).topMargin =
-            if (title.visibility == VISIBLE || message.visibility == VISIBLE) dp(8f) else 0
-        (message.layoutParams as LinearLayout.LayoutParams).topMargin = if (title.visibility == VISIBLE) dp(4f) else 0
+        (message.layoutParams as LinearLayout.LayoutParams).topMargin = if (title.visibility == VISIBLE) dp(3f) else 0
 
         badge.bind(accent, n.icon?.drawableRes, n.iconBitmap)
     }
@@ -94,8 +88,10 @@ class NotificationCardView(context: Context, scale: Float = 1f) : CardFrame(cont
     }
 
     companion object {
-        const val CARD_WIDTH_DP = 400f
-        const val IMAGE_MAX_DP = 225f
+        const val MAX_WIDTH_DP = 340f
+        const val MIN_WIDTH_DP = 200f
+        const val IMAGE_MAX_DP = 190f
+        const val BADGE_DP = 32f
     }
 }
 
