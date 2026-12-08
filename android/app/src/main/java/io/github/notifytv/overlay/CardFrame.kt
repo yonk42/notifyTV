@@ -4,11 +4,11 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.SystemClock
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.LinearInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -72,20 +72,38 @@ abstract class CardFrame(context: Context, protected val scale: Float, maxWidthD
 
     /** Sets the bar to [fraction] (1 = full, 0 = empty) without animating. */
     fun setProgress(fraction: Float) {
-        bar.animate().cancel()
+        stopProgress()
         bar.visibility = VISIBLE
         bar.scaleX = fraction.coerceIn(0f, 1f)
+    }
+
+    private var progressStart = 0L
+    private var progressDuration = 0L
+    private var progressFrom = 1f
+
+    // Driven by the uptime clock rather than an Animator: animators follow the system's
+    // "Animator duration scale" (often 0.5x on TVs), which made the bar empty before the card
+    // actually expired. The expiry timer (Handler.postDelayed) uses the same clock.
+    private val progressFrame = object : Runnable {
+        override fun run() {
+            val elapsed = SystemClock.uptimeMillis() - progressStart
+            val left = (1f - elapsed.toFloat() / progressDuration).coerceAtLeast(0f)
+            bar.scaleX = progressFrom * left
+            if (left > 0f) bar.postOnAnimation(this)
+        }
     }
 
     /** Drains the progress bar linearly from [fromFraction] to empty over [durationMs]. */
     fun startProgress(durationMs: Long, fromFraction: Float = 1f) {
         setProgress(fromFraction)
-        bar.animate().scaleX(0f).setDuration((durationMs * fromFraction).toLong().coerceAtLeast(1))
-            .setInterpolator(LinearInterpolator()).start()
+        progressFrom = fromFraction.coerceIn(0f, 1f)
+        progressDuration = durationMs.coerceAtLeast(1)
+        progressStart = SystemClock.uptimeMillis()
+        bar.postOnAnimation(progressFrame)
     }
 
     fun stopProgress() {
-        bar.animate().cancel()
+        bar.removeCallbacks(progressFrame)
     }
 
     // --- helpers shared by subclasses ---
